@@ -1,7 +1,6 @@
 // Vercel serverless function: receives the contact form and stores it in Supabase.
-// Required environment variables (Vercel > Project > Settings > Environment Variables):
-//   SUPABASE_URL                e.g. https://fxkwxodcykmuxzvgujqr.supabase.co
-//   SUPABASE_SERVICE_ROLE_KEY   Supabase > Project Settings > API Keys > service_role / secret key
+// Set SUPABASE_URL and either SUPABASE_SECRET_KEY (new sb_secret_ key) or
+// SUPABASE_SERVICE_ROLE_KEY (legacy service_role JWT) in Vercel environment variables.
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -26,21 +25,25 @@ module.exports = async function handler(req, res) {
   }
 
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
-    console.error("Contact form: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set");
+    console.error("Contact form: SUPABASE_URL or a Supabase server key is not set");
     return res.status(500).json({ error: "Server is not configured." });
   }
 
   try {
+    const headers = {
+      apikey: key,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+    };
+    if (!key.startsWith("sb_secret_")) {
+      headers.Authorization = "Bearer " + key;
+    }
+
     const r = await fetch(url.replace(/\/$/, "") + "/rest/v1/enquiries", {
       method: "POST",
-      headers: {
-        apikey: key,
-        Authorization: "Bearer " + key,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
+      headers,
       body: JSON.stringify({
         name,
         email,
@@ -52,7 +55,8 @@ module.exports = async function handler(req, res) {
     });
 
     if (!r.ok) {
-      console.error("Contact form: Supabase insert failed", r.status, await r.text());
+      const details = await r.text();
+      console.error("Contact form: Supabase insert failed", r.status, details);
       return res.status(502).json({ error: "Could not save your message." });
     }
 
