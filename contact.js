@@ -13,7 +13,6 @@ module.exports = async function handler(req, res) {
     try { body = JSON.parse(body); } catch (e) { body = {}; }
   }
 
-  // Honeypot: real visitors never see or fill this field. Pretend success for bots.
   if (body.website) return res.status(200).json({ ok: true });
 
   const clean = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
@@ -26,8 +25,8 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Please complete all required fields." });
   }
 
-  const url = process.env.https://fxkwxodcykmuxzvgujqr.supabase.co;
-  const key = process.env.sb_publishable_aQyjJEThekK2FuyYLD38sw_yMtcSI2S;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     console.error("Contact form: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set");
     return res.status(500).json({ error: "Server is not configured." });
@@ -58,7 +57,6 @@ module.exports = async function handler(req, res) {
     }
 
     const rows = await r.json();
-    // Shows up in Vercel > Project > Logs. Contains no personal details.
     console.log("New website enquiry saved", rows && rows[0] && rows[0].id, service || "(no service chosen)");
     return res.status(200).json({ ok: true });
   } catch (err) {
