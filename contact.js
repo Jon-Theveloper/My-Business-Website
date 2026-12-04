@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
   }
 
   const url = process.env.https://fxkwxodcykmuxzvgujqr.supabase.co;
-  const key = process.env.Ssb_publishable_aQyjJEThekK2FuyYLD38sw_yMtcSI2S;
+  const key = process.env.sb_publishable_aQyjJEThekK2FuyYLD38sw_yMtcSI2S;
   if (!url || !key) {
     console.error("Contact form: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set");
     return res.status(500).json({ error: "Server is not configured." });
