@@ -25,8 +25,11 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Please complete all required fields." });
   }
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Vercel's Supabase link adds these with a STORAGE_ prefix; plain names still win if set by hand.
+  const url = process.env.SUPABASE_URL || process.env.STORAGE_SUPABASE_URL;
+  const key =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.STORAGE_SUPABASE_SECRET_KEY || process.env.STORAGE_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     console.error("Contact form: SUPABASE_URL or a Supabase server key is not set");
     return res.status(500).json({ error: "Server is not configured." });
