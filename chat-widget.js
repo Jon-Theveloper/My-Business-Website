@@ -1,4 +1,4 @@
-// "Ask Webco" chat widget: opens the chat, sends questions to /api/chat,
+// "Ask Nansi" chat widget (Nansi is Webco's spider mascot): opens the chat, sends questions to /api/chat,
 // and lets visitors move and resize both the chat button and the chat window.
 // Kept in its own file so the site's Content-Security-Policy allows it without a hash.
 (function () {
@@ -149,6 +149,18 @@
     show(panel.hidden);
   });
   close.addEventListener("click", function () { show(false); });
+  // Any button marked data-open-chat (like "Ask Nansi a question") opens the chat.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open-chat]"), function (b) {
+    b.addEventListener("click", function () { if (panel.hidden) show(true); else input.focus(); });
+  });
+  // Visitors who ask for less motion see Nansi's logo animation as a still picture.
+  var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function calm() {
+    Array.prototype.forEach.call(document.querySelectorAll("video.nansi-logo"), function (v) {
+      if (mq && mq.matches) { v.pause(); v.removeAttribute("autoplay"); } else if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
+  calm(); if (mq && mq.addEventListener) mq.addEventListener("change", calm);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) show(false); });
   document.getElementById("chat-form-link").addEventListener("click", function () {
     panel.hidden = true; open.setAttribute("aria-expanded", "false");
@@ -166,7 +178,7 @@
     if (chips) { chips.remove(); chips = null; }
     busy = true; send.disabled = true; add(q, "me");
     history.push({ role: "user", content: q.slice(0, 800) }); input.value = "";
-    var t = add("Typing…", "bot typing");
+    var t = add("Nansi is spinning a reply…", "bot typing");
     var ctl = "AbortController" in window ? new AbortController() : null;
     var timer = ctl && setTimeout(function () { ctl.abort(); }, 30000);
     fetch("/api/chat", {
