@@ -151,6 +151,31 @@ body:has(#catalog:target) main>section:not(#catalog){display:none}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
 @media(max-width:720px){.links a:not(.btn){display:none}section{padding:3.25rem 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal:not(.in){opacity:1;transform:none}}
+.chat-fab{position:fixed;right:1rem;bottom:calc(1rem + 56px + .75rem + env(safe-area-inset-bottom,0px));z-index:31;width:56px;height:56px;border-radius:50%;border:0;background:var(--purple);color:#fff;display:grid;place-items:center;box-shadow:0 0 26px var(--glow),0 8px 24px rgba(0,0,0,.3);cursor:pointer;transition:transform .2s}
+.chat-fab:hover{transform:scale(1.08)}
+.chat-fab:focus-visible,.chat-panel button:focus-visible,.chat-panel textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chat-panel{position:fixed;right:1rem;bottom:calc(1rem + 112px + 1.5rem + env(safe-area-inset-bottom,0px));z-index:32;width:min(370px,calc(100vw - 2rem));height:min(520px,calc(100vh - 220px));display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
+.chat-panel[hidden]{display:none}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.75rem 1rem;background:var(--purple);color:#fff}
+.chat-head strong{font:700 1rem "Bricolage Grotesque",sans-serif}
+.chat-head small{display:block;opacity:.85;font-size:.75rem}
+.chat-x{background:none;border:0;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;padding:.25rem .4rem;border-radius:6px}
+.chat-log{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem;font-size:.95rem}
+.chat-msg{max-width:85%;padding:.55rem .8rem;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-msg.bot{align-self:flex-start;background:var(--alt);border:1px solid var(--line)}
+.chat-msg.me{align-self:flex-end;background:var(--purple);color:#fff}
+.chat-msg.typing{opacity:.7;font-style:italic}
+.chat-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chat-chips button,.chat-next a{font:inherit;font-size:.82rem;padding:.35rem .7rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;text-decoration:none}
+.chat-next{display:flex;gap:.4rem;flex-wrap:wrap;padding:.5rem 1rem 0}
+.chat-next a.wa{background:#25d366;color:#06301a;border-color:transparent;font-weight:600}
+.chat-form{display:flex;gap:.5rem;padding:.6rem 1rem .4rem}
+.chat-form textarea{flex:1;resize:none;font:inherit;font-size:.95rem;padding:.55rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);max-height:6rem}
+.chat-form button{border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink,#241400);font-weight:700;padding:0 .9rem;cursor:pointer}
+.chat-form button:disabled{opacity:.5;cursor:default}
+.chat-note{margin:0;padding:0 1rem .7rem;font-size:.72rem;color:var(--muted)}
+.chat-note a{color:inherit}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -303,15 +328,15 @@ body:has(#catalog:target) main>section:not(#catalog){display:none}
 <div class="eyebrow">Legal</div>
 <a class="close" href="#home">← Back to site</a>
 <h2>Privacy Policy</h2>
-<p class="upd">Last updated: 4 December 2026</p>
+<p class="upd">Last updated: 30 December 2026</p>
 <h3>1. Who we are</h3>
 <p>This website is run by Webco (“we”, “us”, “our”), a web design and development business based in St. James, Jamaica, operated by Jon-Marc Mullings. Contact: <a href="mailto:jontheveloper@gmail.com">jontheveloper@gmail.com</a>. We follow Jamaica’s Data Protection Act, 2020: personal data is used fairly and lawfully, for a stated purpose, kept to what is needed, kept accurate, kept only as long as needed, and kept secure.</p>
 <h3>2. What we collect</h3>
-<ul><li><b>Contact form:</b> your name, email, the service you’re interested in, and your message. When you press send, these details are stored in our secure database (provided by Supabase) so we can reply to you. To limit spam and abuse, the form also keeps basic browser information and a one-way scrambled version of your IP address (not the address itself).</li><li><b>Emails and WhatsApp messages</b> you send us, including your contact details and what you tell us about your project.</li><li><b>No cookies.</b> This website sets no cookies and has no advertising trackers. We use Vercel Web Analytics to count visits and pages viewed. It does not use cookies or follow you across other websites.</li><li><b>Hosting logs:</b> our hosting provider may record technical data such as your IP address and browser when you visit or submit the form.</li></ul>
+<ul><li><b>Contact form:</b> your name, email, the service you’re interested in, and your message. When you press send, these details are stored in our secure database (provided by Supabase) so we can reply to you. To limit spam and abuse, the form also keeps basic browser information and a one-way scrambled version of your IP address (not the address itself).</li><li><b>Chat assistant:</b> the “Ask Webco” chat is answered by AI. What you type is sent through Vercel’s AI Gateway to Google’s Gemini model (on Google Cloud) only to write the reply. We don’t save chats, and Google doesn’t keep them or use them for training. Jon-Marc can’t see the chat, so please don’t share personal details there; use WhatsApp or the contact form instead. AI answers can be wrong, and prices are only confirmed in a written quote.</li><li><b>Emails and WhatsApp messages</b> you send us, including your contact details and what you tell us about your project.</li><li><b>No cookies.</b> This website sets no cookies and has no advertising trackers. We use Vercel Web Analytics to count visits and pages viewed. It does not use cookies or follow you across other websites.</li><li><b>Hosting logs:</b> our hosting provider may record technical data such as your IP address and browser when you visit or submit the form.</li></ul>
 <h3>3. Why we use it</h3>
 <p>Only to reply to your enquiry, prepare a quote, deliver and support your project, and keep the records we need for legal and accounting purposes. We use it because you asked us to contact you or because we’re working together. We will not add you to a mailing list or send promotional messages unless you ask us to.</p>
 <h3>4. Who else handles it</h3>
-<ul><li>Supabase, which hosts the database that stores contact form messages.</li><li>Vercel, which hosts this website, runs the form and provides our visit statistics.</li><li>Our email provider (Google Gmail) and WhatsApp (Meta), if you contact us there.</li><li>Google Fonts: when you open this page, your browser requests fonts from Google, which can see your IP address.</li><li>The project links on this site lead to separate websites with their own policies.</li></ul>
+<ul><li>Supabase, which hosts the database that stores contact form messages.</li><li>Vercel, which hosts this website, runs the form and the chat assistant, and provides our visit statistics.</li><li>Google Cloud (Gemini), which writes the chat assistant’s replies.</li><li>Our email provider (Google Gmail) and WhatsApp (Meta), if you contact us there.</li><li>Google Fonts: when you open this page, your browser requests fonts from Google, which can see your IP address.</li><li>The project links on this site lead to separate websites with their own policies.</li></ul>
 <p>We don’t sell personal data. Some of these services process data on servers outside Jamaica. We use established providers and share only what is needed.</p>
 <h3>5. How long we keep it</h3>
 <p>Only as long as needed to respond to you, carry out the project, and meet any legal or accounting requirements. After that we delete it. You can ask us to delete it sooner.</p>
@@ -359,6 +384,17 @@ body:has(#catalog:target) main>section:not(#catalog){display:none}
 </main>
 
 <footer><div class="wrap"><span>© <span id="yr">2026</span> Webco. All rights reserved.</span><span><a href="#privacy">Privacy Policy</a> · <a href="#terms">Terms of Service</a> · St. James, Jamaica</span></div></footer>
+<button class="chat-fab" id="chat-open" type="button" aria-label="Ask Webco a question" aria-expanded="false" aria-controls="chat-panel"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button>
+<div class="chat-panel" id="chat-panel" role="dialog" aria-label="Ask Webco" hidden>
+<div class="chat-head"><div><strong>Ask Webco</strong><small>AI assistant · replies any time</small></div><button class="chat-x" id="chat-close" type="button" aria-label="Close chat">×</button></div>
+<div class="chat-log" id="chat-log" aria-live="polite">
+<div class="chat-msg bot">Hi! I’m Webco’s assistant. Ask me about our websites, prices or how it works. For a quote, Jon-Marc replies on WhatsApp.</div>
+<div class="chat-chips" id="chat-chips"><button type="button">How much is a website?</button><button type="button">Can guests book on my site?</button><button type="button">Do you build sites for villas?</button><button type="button">How do we get started?</button></div>
+</div>
+<div class="chat-next"><a class="wa" href="https://wa.me/18768395690?text=Hi%20Webco%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener">WhatsApp Jon-Marc</a><a href="#contact" id="chat-form-link">Send an enquiry</a></div>
+<form class="chat-form" id="chat-form"><label class="sr-only" for="chat-in">Your question</label><textarea id="chat-in" rows="1" maxlength="800" placeholder="Type your question…" required></textarea><button type="submit" id="chat-send">Send</button></form>
+<p class="chat-note">Answers are written by AI and can be wrong. Prices are confirmed in a written quote. Please don’t share personal details here. <a href="#privacy">Privacy</a></p>
+</div>
 <a class="wa-float" href="https://wa.me/18768395690?text=Hi%20Webco%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></a>
 <script>(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)})();
 document.getElementById("yr").textContent=new Date().getFullYear();
@@ -399,6 +435,31 @@ document.querySelectorAll("section h2,.card,.proj,.steps li,details,.night,form"
 var i=Array.prototype.indexOf.call(el.parentNode.children,el);
 el.style.setProperty("--d",Math.min(i,6)*0.08+"s");
 el.classList.add("reveal");io.observe(el);});
+})();
+(function(){
+var open=document.getElementById("chat-open"),panel=document.getElementById("chat-panel"),close=document.getElementById("chat-close"),
+log=document.getElementById("chat-log"),form=document.getElementById("chat-form"),input=document.getElementById("chat-in"),send=document.getElementById("chat-send"),chips=document.getElementById("chat-chips"),history=[],busy=false;
+if(!open||!panel)return;
+function show(v){panel.hidden=!v;open.setAttribute("aria-expanded",v?"true":"false");if(v)input.focus();else open.focus()}
+open.addEventListener("click",function(){show(panel.hidden)});
+close.addEventListener("click",function(){show(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!panel.hidden)show(false)});
+document.getElementById("chat-form-link").addEventListener("click",function(){panel.hidden=true;open.setAttribute("aria-expanded","false")});
+function add(text,who){var d=document.createElement("div");d.className="chat-msg "+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function ask(q){
+q=q.trim();if(!q||busy)return;
+if(chips){chips.remove();chips=null}
+busy=true;send.disabled=true;add(q,"me");history.push({role:"user",content:q.slice(0,800)});input.value="";
+var t=add("Typing…","bot typing");
+fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-12)})})
+.then(function(r){if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json()})
+.then(function(d){t.className="chat-msg bot";t.textContent=d.reply;history.push({role:"assistant",content:d.reply})})
+.catch(function(e){history.pop();t.className="chat-msg bot";t.textContent=e===429?"You’ve sent a lot of messages. Please message Jon-Marc on WhatsApp at +1 (876) 839-5690.":"Sorry, I can’t answer right now. Please message Jon-Marc on WhatsApp at +1 (876) 839-5690 or use the enquiry form."})
+.then(function(){busy=false;send.disabled=false;log.scrollTop=log.scrollHeight;if(!panel.hidden)input.focus()});
+}
+form.addEventListener("submit",function(e){e.preventDefault();ask(input.value)});
+input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask(input.value)}});
+if(chips)chips.addEventListener("click",function(e){if(e.target.tagName==="BUTTON")ask(e.target.textContent)});
 })();
 var f=document.getElementById("f"),s=document.getElementById("status");
 f.addEventListener("submit",function(e){
