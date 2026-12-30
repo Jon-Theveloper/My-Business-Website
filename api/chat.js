@@ -6,11 +6,12 @@
 
 // Tried in order: if one isn't offered on the free tier (404), its free quota is used up (429),
 // Google has a problem (5xx) or it is too slow, the next one answers.
-// The fastest model goes first: a slow "thinking" model left visitors waiting until the call timed out.
+// Google retired the 2.5 models for new API keys (404) and gemini-3.1-flash-lite took over 25s,
+// so the newest Flash-Lite goes first, with light "thinking" to keep replies quick.
 const MODELS = process.env.CHAT_MODEL
   ? [process.env.CHAT_MODEL]
-  : ["gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"];
-const ATTEMPT_MS = 10000; // per model
+  : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const ATTEMPT_MS = 12000; // per model
 const TOTAL_MS = 24000; // for the whole reply, so the visitor never waits longer than this
 // Gemini's OpenAI-compatible endpoint.
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
@@ -144,6 +145,7 @@ module.exports = async function handler(req, res) {
           messages: [{ role: "system", content: SYSTEM }, ...messages],
           max_tokens: 1024, // room for the model's own thinking; the prompt keeps replies short
           temperature: 0.3,
+          reasoning_effort: "low", // less thinking = faster replies; these are short FAQ answers
         }),
         signal: AbortSignal.timeout(Math.min(ATTEMPT_MS, left)),
       });
