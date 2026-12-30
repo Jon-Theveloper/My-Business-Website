@@ -8,6 +8,11 @@
 /* Slot for the animated logo reveal (filled by the logo animation work). */
 .hero-logo-slot:empty{display:none}
 .hero-logo-slot{margin-bottom:1rem;max-width:220px}
+/* Keep the original entrance order now that the slot sits first. */
+.hero .wrap>div:first-child>.badge{animation-delay:0s}
+.hero .wrap>div:first-child>h1{animation-delay:.1s}
+.hero .wrap>div:first-child>p.sub{animation-delay:.2s}
+.hero .wrap>div:first-child>.cta-row{animation-delay:.3s}
 
 /* 2. Small animations: button press, magnetic CTA, number counter. */
 .btn:active{transform:scale(.96)!important;transition-duration:.08s}
@@ -30,7 +35,7 @@
 .loop-gallery .track{display:flex;gap:1rem;width:max-content;animation:loopx 40s linear infinite}
 .loop-gallery:hover .track,.loop-gallery:focus-within .track{animation-play-state:paused}
 .loop-gallery a{flex:0 0 auto;width:220px;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface);display:block}
-.loop-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.loop-gallery img{width:100%;height:100%;object-fit:contain;padding:.75rem;display:block;transition:transform .4s}
 .loop-gallery a:hover img{transform:scale(1.05)}
 @keyframes loopx{to{transform:translateX(-50%)}}
 
