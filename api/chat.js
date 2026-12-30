@@ -7,12 +7,14 @@
 // Tried in order: if one isn't offered on the free tier (404), its free quota is used up (429),
 // Google has a problem (5xx) or it is too slow, the next one answers.
 // Google retired the 2.5 models for new API keys (404). With light "thinking" (reasoning_effort low)
-// gemini-3.1-flash-lite answered in about 3s on Dec 30; gemini-3.5-flash-lite is the backup.
+// gemini-3.1-flash-lite answered in about 3s on Dec 30, but Google's free tier is often "high demand"
+// (503) or slow, so several backups are tried, in up to two rounds. A model that returns 404 is skipped.
 const MODELS = process.env.CHAT_MODEL
   ? [process.env.CHAT_MODEL]
-  : ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
-const ATTEMPT_MS = 12000; // per model
-const TOTAL_MS = 24000; // for the whole reply, so the visitor never waits longer than this
+  : ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
+const ROUNDS = 2;
+const ATTEMPT_MS = 8000; // per model
+const TOTAL_MS = 26000; // for the whole reply, so the visitor never waits longer than this
 // Gemini's OpenAI-compatible endpoint.
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
@@ -132,7 +134,11 @@ module.exports = async function handler(req, res) {
   const started = Date.now();
   let r = null;
   let lastProblem = "";
-  for (const model of MODELS) {
+  const gone = new Set(); // models Google says don't exist for this key
+  const queue = [];
+  for (let i = 0; i < ROUNDS; i++) queue.push(...MODELS);
+  for (const model of queue) {
+    if (gone.has(model)) continue;
     const left = TOTAL_MS - (Date.now() - started);
     if (left < 2000) break;
     const t0 = Date.now();
@@ -160,6 +166,7 @@ module.exports = async function handler(req, res) {
       console.log("Chat: answered by", model, "in", Date.now() - t0, "ms");
       break;
     }
+    if (r.status === 404) gone.add(model);
     if (r.status === 404 || r.status === 429 || r.status >= 500) {
       lastProblem = "HTTP " + r.status;
       console.error("Chat: Gemini model", model, "returned", r.status, "- trying the next one");
