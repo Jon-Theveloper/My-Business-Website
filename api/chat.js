@@ -6,11 +6,11 @@
 
 // Tried in order: if one isn't offered on the free tier (404), its free quota is used up (429),
 // Google has a problem (5xx) or it is too slow, the next one answers.
-// Google retired the 2.5 models for new API keys (404) and gemini-3.1-flash-lite took over 25s,
-// so the newest Flash-Lite goes first, with light "thinking" to keep replies quick.
+// Google retired the 2.5 models for new API keys (404). With light "thinking" (reasoning_effort low)
+// gemini-3.1-flash-lite answered in about 3s on Dec 30; gemini-3.5-flash-lite is the backup.
 const MODELS = process.env.CHAT_MODEL
   ? [process.env.CHAT_MODEL]
-  : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+  : ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 const ATTEMPT_MS = 12000; // per model
 const TOTAL_MS = 24000; // for the whole reply, so the visitor never waits longer than this
 // Gemini's OpenAI-compatible endpoint.
