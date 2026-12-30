@@ -1,6 +1,6 @@
 // Vercel serverless function: the "Ask Webco" chat assistant.
 // It answers visitor questions from the facts below, using Google's Gemini API
-// (free tier). Set GEMINI_API_KEY in the Vercel project's environment variables
+// (free tier). Set GEMINI_API_KEY or GOOGLE_API_KEY in the Vercel project's environment variables
 // (a key from Google AI Studio). Optional: CHAT_MODEL to use another Gemini model.
 // Nothing a visitor types is stored or logged by this function.
 
@@ -119,9 +119,9 @@ module.exports = async function handler(req, res) {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (rateLimited(ip)) return res.status(429).json({ error: "Too many messages" });
 
-  const token = process.env.GEMINI_API_KEY;
+  const token = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!token) {
-    console.error("Chat: GEMINI_API_KEY is not set");
+    console.error("Chat: GEMINI_API_KEY (or GOOGLE_API_KEY) is not set");
     return res.status(503).json({ error: "Chat is offline" });
   }
 
