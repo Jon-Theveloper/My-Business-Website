@@ -4,11 +4,15 @@
 // (a key from Google AI Studio). Optional: CHAT_MODEL to use another Gemini model.
 // Nothing a visitor types is stored or logged by this function.
 
-// Tried in order: if one isn't offered on the free tier (404) or its free quota is used up (429),
-// the next one answers.
+// Tried in order: if one isn't offered on the free tier (404), its free quota is used up (429),
+// Google has a problem (5xx) or it is too slow, the next one answers.
+// Google retired the 2.5 models for new API keys (404). With light "thinking" (reasoning_effort low)
+// gemini-3.1-flash-lite answered in about 3s on Dec 30; gemini-3.5-flash-lite is the backup.
 const MODELS = process.env.CHAT_MODEL
   ? [process.env.CHAT_MODEL]
-  : ["gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+  : ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
+const ATTEMPT_MS = 12000; // per model
+const TOTAL_MS = 24000; // for the whole reply, so the visitor never waits longer than this
 // Gemini's OpenAI-compatible endpoint.
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
@@ -125,9 +129,14 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "Chat is offline" });
   }
 
-  try {
-    let r;
-    for (const model of MODELS) {
+  const started = Date.now();
+  let r = null;
+  let lastProblem = "";
+  for (const model of MODELS) {
+    const left = TOTAL_MS - (Date.now() - started);
+    if (left < 2000) break;
+    const t0 = Date.now();
+    try {
       r = await fetch(GEMINI_URL, {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -136,11 +145,33 @@ module.exports = async function handler(req, res) {
           messages: [{ role: "system", content: SYSTEM }, ...messages],
           max_tokens: 1024, // room for the model's own thinking; the prompt keeps replies short
           temperature: 0.3,
+          reasoning_effort: "low", // less thinking = faster replies; these are short FAQ answers
         }),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(Math.min(ATTEMPT_MS, left)),
       });
-      if (r.ok || (r.status !== 404 && r.status !== 429)) break;
+    } catch (e) {
+      r = null;
+      lastProblem = (e && e.name) || "error";
+      console.error("Chat: Gemini model", model, "failed:", lastProblem, "after", Date.now() - t0, "ms - trying the next one");
+      continue;
+    }
+    if (r.ok) {
+      // Only the model and timing are logged, never the visitor's words.
+      console.log("Chat: answered by", model, "in", Date.now() - t0, "ms");
+      break;
+    }
+    if (r.status === 404 || r.status === 429 || r.status >= 500) {
+      lastProblem = "HTTP " + r.status;
       console.error("Chat: Gemini model", model, "returned", r.status, "- trying the next one");
+      continue;
+    }
+    break; // other errors (bad key, bad request) won't be fixed by another model
+  }
+
+  try {
+    if (!r) {
+      console.error("Chat: no model answered in time (" + lastProblem + ")");
+      return res.status(504).json({ error: "Chat is offline" });
     }
 
     if (!r.ok) {
