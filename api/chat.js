@@ -137,8 +137,13 @@ module.exports = async function handler(req, res) {
     });
 
     if (!r.ok) {
-      // Log only the status, never the visitor's words.
-      console.error("Chat: AI Gateway returned", r.status);
+      // Log only the status and the gateway's own error, never the visitor's words.
+      let detail = "";
+      try {
+        const e = (await r.json()).error || {};
+        detail = String(e.type || "") + ": " + String(e.message || "").slice(0, 300);
+      } catch (e) {}
+      console.error("Chat: AI Gateway returned", r.status, detail);
       return res.status(502).json({ error: "Chat is offline" });
     }
 
