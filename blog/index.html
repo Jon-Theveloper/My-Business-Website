@@ -143,6 +143,7 @@ input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border
 footer{background:var(--alt);border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-size:.9rem;position:relative;z-index:1}
 footer .wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
 footer a{color:var(--purple-2)}
+footer .tb-badge img{display:block;height:44px;width:auto}
 .wa-float{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border-radius:12px;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .2s}
 .wa-float:hover{transform:scale(1.08)}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -226,7 +227,7 @@ body:has(#catalog:target) main>section:not(#catalog){display:none}
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>© <span id="yr">2026</span> Webco. All rights reserved.</span><span><a href="/blog/">Blog</a> · <a href="/#privacy">Privacy Policy</a> · <a href="/#terms">Terms of Service</a> · Montego Bay, St. James, Jamaica</span></div></footer>
+<footer><div class="wrap"><span>© <span id="yr">2026</span> Webco. All rights reserved.</span><span><a href="/blog/">Blog</a> · <a href="/#privacy">Privacy Policy</a> · <a href="/#terms">Terms of Service</a> · Montego Bay, St. James, Jamaica</span><span class="tb-badge"><a href="https://techbehemoths.com/company/webco" target="_blank" rel="noopener" data-techbehemoths-verification><img src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg" alt="TechBehemoths Verification" /></a></span></div></footer>
 <a class="wa-float" href="https://wa.me/18768395690?text=Hi%20Webco%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></a>
 <script>(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)})();
 document.getElementById("yr").textContent=new Date().getFullYear();
