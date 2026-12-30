@@ -17,6 +17,8 @@
     history = [],
     busy = false;
   if (!open || !panel) return;
+  // The page fades sections in as they scroll into view; the chat's own form shouldn't wait for that.
+  if (form) form.classList.remove("reveal");
 
   var EDGE = 8; // keep this many pixels between the widget and the screen edge
   var MIN_W = 280, MIN_H = 320, DRAG_START = 5;
