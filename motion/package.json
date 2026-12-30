@@ -1,0 +1,8 @@
+{
+  "name": "webco-motion",
+  "private": true,
+  "description": "Source for /js/motion.js and the lazy hero 3D scene. Run npm install then npm run build; the built files in /js are what the site serves.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2", "gsap": "3.15.1", "three": "0.188.0" }
+}

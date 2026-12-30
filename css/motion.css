@@ -1,0 +1,42 @@
+/* Webco motion layer. Final states are the defaults, so the page looks complete
+   with JavaScript off or with reduced motion on; motion.js animates from zero. */
+
+/* Gold scroll progress bar under the header */
+.scroll-bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:3px;z-index:25;background:linear-gradient(90deg,var(--purple-2),var(--accent));transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+html:not(.motion) .scroll-bar{display:none}
+
+/* Hero 3D stage: the crystal sits behind a glass version of the "example night" card */
+.hero-art{position:relative;isolation:isolate}
+.hero-3d{position:absolute;inset:-32% -22% -26%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.hero-3d.on{opacity:1}
+.hero-3d canvas{width:100%!important;height:100%!important;display:block}
+.has-3d .night{background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+@media(max-width:900px){.hero-3d{inset:-18% -8% -14%}}
+
+/* Moving word band between the hero and the services */
+.ticker{position:relative;z-index:1;overflow:hidden;border-block:1px solid var(--line);background:color-mix(in srgb,var(--alt) 80%,transparent);padding:.85rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker-track{display:flex;width:max-content;will-change:transform}
+.ticker-track span{display:inline-flex;align-items:center;gap:1.4rem;padding-right:1.4rem;white-space:nowrap;font:700 clamp(1rem,2.2vw,1.35rem) "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:-.01em;color:var(--text)}
+.ticker-track span i{width:9px;height:9px;transform:rotate(45deg);background:var(--accent);box-shadow:0 0 12px var(--accent);flex:none}
+.ticker-track span:nth-child(even){color:var(--purple-2)}
+
+/* Gold line under each section heading, drawn in on scroll */
+main section h2::after{content:"";display:block;width:56px;height:3px;margin-top:.6rem;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--purple-2));transform-origin:0 50%;transform:scaleX(var(--ln,1))}
+
+/* Process timeline: a line that fills as you scroll and steps that light up */
+#process .steps{position:relative;padding-top:1.5rem}
+#process .steps::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--purple-2));transform-origin:0 50%;transform:scaleX(var(--p,1));box-shadow:0 0 14px var(--glow)}
+#process .steps::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--line)}
+.motion #process .steps li{transition:border-color .5s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.motion #process .steps li:not(.lit){border-left-color:var(--line)}
+.motion #process .steps li.lit{transform:translateX(4px)}
+
+/* Light that follows the mouse across tilted cards */
+@media(hover:hover) and (pointer:fine){
+.motion .pkg,.motion .proj,.motion #services .card,.motion #security .card{will-change:transform}
+.motion .pkg::after,.motion #services .card::after,.motion #security .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--gx,50%) var(--gy,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%);opacity:0;transition:opacity .3s}
+.motion .pkg:hover::after,.motion #services .card:hover::after,.motion #security .card:hover::after{opacity:1}
+.motion #services .card,.motion #security .card{position:relative}
+}
+
+@media(prefers-reduced-motion:reduce){.scroll-bar,.hero-3d{display:none}.ticker-track{transform:none!important}}
