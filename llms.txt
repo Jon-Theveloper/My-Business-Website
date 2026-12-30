@@ -1,0 +1,25 @@
+# Webco
+
+> Web design and development studio in Montego Bay, St. James, Jamaica, led by Jon-Marc Mullings. Webco builds fast, secure websites for businesses across Jamaica and the Caribbean, with WhatsApp, contact forms, online bookings and SEO basics built in.
+
+## What we build
+- Starter: a one-page landing page website, J$55,000
+- Business: a multi-page website with services, about and contact pages, J$120,000
+- Custom: redesigns, booking systems, dashboards and database-backed web apps, quoted after a short chat
+- Care Plan: hosting and domain oversight, updates, backups and security checks, J$25,000 a month
+
+All prices are in Jamaican dollars (JMD). Every project gets a written quote before work starts.
+
+## Where we work
+Based in Montego Bay, St. James. We build websites for businesses anywhere in Jamaica and the Caribbean.
+
+## Contact
+- WhatsApp: +1 (876) 839-5690
+- Email: jontheveloper@gmail.com
+- Enquiry form: https://jontheveloper.vercel.app/#contact
+
+## Key pages
+- Home, services, prices, portfolio and FAQ: https://jontheveloper.vercel.app/
+- Blog with website tips for Jamaican businesses: https://jontheveloper.vercel.app/blog/
+- Privacy Policy: https://jontheveloper.vercel.app/#privacy
+- Terms of Service: https://jontheveloper.vercel.app/#terms
