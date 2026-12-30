@@ -109,7 +109,7 @@ const hero3D = () => {
   if (!host || !hero) return;
   const conn = navigator.connection;
   if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
-  if ((navigator.hardwareConcurrency || 4) < 3) return;
+  if ((navigator.hardwareConcurrency || 4) < 3 || (navigator.deviceMemory || 4) < 2) return;
   if (!canUseWebGL()) return;
   const go = () => import('./hero3d.js').then((m) => m.mountHero3D(host, hero)).catch(() => {});
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));

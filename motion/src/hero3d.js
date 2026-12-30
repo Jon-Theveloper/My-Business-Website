@@ -35,8 +35,8 @@ export const mountHero3D = (host, hero) => {
   camera.position.set(0, 0, 7.2);
 
   const c = readColors();
-  const crystalMat = new MeshStandardMaterial({ color: new Color(c.purple), emissive: new Color(c.purple2), emissiveIntensity: 0.18, metalness: 0.35, roughness: 0.22, flatShading: true });
-  const goldMat = new MeshStandardMaterial({ color: new Color(c.gold), emissive: new Color(c.gold), emissiveIntensity: 0.12, metalness: 0.75, roughness: 0.3 });
+  const crystalMat = new MeshStandardMaterial({ color: new Color(c.purple), emissive: new Color(c.purple2), emissiveIntensity: 0.22, metalness: 0.2, roughness: 0.42, flatShading: true });
+  const goldMat = new MeshStandardMaterial({ color: new Color(c.gold), emissive: new Color(c.gold), emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.35 });
   const wireMat = new LineBasicMaterial({ color: new Color(c.gold), transparent: true, opacity: 0.55 });
   const sparkMat = new PointsMaterial({ color: new Color(c.gold), size: small ? 0.05 : 0.04, transparent: true, opacity: 0.9, depthWrite: false });
 
@@ -72,9 +72,12 @@ export const mountHero3D = (host, hero) => {
 
   scene.add(new AmbientLight(0xffffff, 0.35));
   scene.add(new HemisphereLight(0xd9c8ff, 0x1a0c3d, 0.9));
-  const key = new DirectionalLight(0xfff1d6, 2.2);
+  const key = new DirectionalLight(0xfff1d6, 1.3);
   key.position.set(3, 4, 5);
   scene.add(key);
+  const fill = new DirectionalLight(0xb89cff, 0.8);
+  fill.position.set(-4, 1, 3);
+  scene.add(fill);
   const rim = new PointLight(new Color(c.purple2), 30, 20);
   rim.position.set(-3.5, -1.5, 2.5);
   scene.add(rim);
