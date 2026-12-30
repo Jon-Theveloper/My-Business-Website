@@ -1,11 +1,16 @@
 // Vercel serverless function: the "Ask Webco" chat assistant.
-// It answers visitor questions from the facts below, using Vercel AI Gateway.
-// On Vercel it signs in with the deployment's own OIDC token, so no API key is needed.
-// AI_GATEWAY_API_KEY is only a fallback for running it somewhere else.
+// It answers visitor questions from the facts below, using Google's Gemini API
+// (free tier). Set GEMINI_API_KEY in the Vercel project's environment variables
+// (a key from Google AI Studio). Optional: CHAT_MODEL to use another Gemini model.
 // Nothing a visitor types is stored or logged by this function.
 
-const MODEL = process.env.CHAT_MODEL || "google/gemini-2.5-flash-lite";
-const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
+// Tried in order: if one isn't offered on the free tier (404) or its free quota is used up (429),
+// the next one answers.
+const MODELS = process.env.CHAT_MODEL
+  ? [process.env.CHAT_MODEL]
+  : ["gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+// Gemini's OpenAI-compatible endpoint.
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
 const MAX_TURNS = 12; // messages of history sent to the model
 const MAX_CHARS = 800; // per visitor message
@@ -114,36 +119,40 @@ module.exports = async function handler(req, res) {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (rateLimited(ip)) return res.status(429).json({ error: "Too many messages" });
 
-  const token =
-    req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  const token = process.env.GEMINI_API_KEY;
   if (!token) {
-    console.error("Chat: no AI Gateway credentials (OIDC token or AI_GATEWAY_API_KEY)");
+    console.error("Chat: GEMINI_API_KEY is not set");
     return res.status(503).json({ error: "Chat is offline" });
   }
 
   try {
-    const r = await fetch(GATEWAY_URL, {
-      method: "POST",
-      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: "system", content: SYSTEM }, ...messages],
-        max_tokens: 350,
-        temperature: 0.3,
-        // Vertex keeps no copy of the conversation (zero data retention) and doesn't train on it.
-        providerOptions: { gateway: { only: ["vertex"] } },
-      }),
-      signal: AbortSignal.timeout(25000),
-    });
+    let r;
+    for (const model of MODELS) {
+      r = await fetch(GEMINI_URL, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: SYSTEM }, ...messages],
+          max_tokens: 1024, // room for the model's own thinking; the prompt keeps replies short
+          temperature: 0.3,
+        }),
+        signal: AbortSignal.timeout(25000),
+      });
+      if (r.ok || (r.status !== 404 && r.status !== 429)) break;
+      console.error("Chat: Gemini model", model, "returned", r.status, "- trying the next one");
+    }
 
     if (!r.ok) {
-      // Log only the status and the gateway's own error, never the visitor's words.
+      // Log only the status and Google's own error, never the visitor's words.
       let detail = "";
       try {
-        const e = (await r.json()).error || {};
-        detail = String(e.type || "") + ": " + String(e.message || "").slice(0, 300);
+        let j = await r.json();
+        if (Array.isArray(j)) j = j[0] || {};
+        const e = j.error || {};
+        detail = String(e.status || e.type || e.code || "") + ": " + String(e.message || "").slice(0, 300);
       } catch (e) {}
-      console.error("Chat: AI Gateway returned", r.status, detail);
+      console.error("Chat: Gemini API returned", r.status, detail);
       return res.status(502).json({ error: "Chat is offline" });
     }
 
