@@ -53,4 +53,4 @@ LinkedIn: https://www.linkedin.com/in/jon-marc-mullings-2a0890357/
 
 GitHub: https://github.com/Jon-Theveloper
 
-Email: Jontheveloper@gmail.com
+Email: contact@webcoja.com

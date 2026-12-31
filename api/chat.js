@@ -65,7 +65,7 @@ RECENT WORK (shown on the site)
 
 CONTACT
 - WhatsApp: +1 (876) 839-5690 (fastest).
-- Email: jontheveloper@gmail.com
+- Email: contact@webcoja.com
 - The enquiry form at the bottom of the page ("Let's talk about your project").
 `.trim();
 
