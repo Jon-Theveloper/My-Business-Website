@@ -1,0 +1,15 @@
+/* Calmer buttons: no glow, no lift, no leaning toward the mouse. */
+.btn,.btn.cta,.btn.pri,.btn.wa,header .btn.cta{box-shadow:none;transition:background-color .15s,border-color .15s,color .15s,transform .08s}
+.btn:hover,.btn.magnet,.btn.magnet:hover{transform:none!important}
+.btn:active{transform:translateY(1px)!important}
+.btn.pri:hover,.btn.cta:hover{box-shadow:none}
+.btn.cta:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.btn.pri:hover{background:color-mix(in srgb,var(--purple) 85%,#000)}
+.btn.wa:hover{background:#1fb956}
+.btn:not(.cta):not(.pri):not(.wa):hover{border-color:var(--text)}
+.btn:focus-visible{outline:2px solid var(--purple-2);outline-offset:3px}
+/* Style: Square. Near-square corners, flat colour, tight and firm, like print. */
+.btn{border-radius:2px;font-weight:600;letter-spacing:.01em;padding:.85rem 1.4rem}
+.btn:not(.cta):not(.pri):not(.wa){background:transparent;border:1.5px solid var(--text);color:var(--text)}
+.btn:not(.cta):not(.pri):not(.wa):hover{background:var(--text);color:var(--bg)}
+@media(max-width:720px){header .btn.cta{border-radius:2px}}
