@@ -16,10 +16,10 @@
 /* Hover: a small arrow slides in after the words. The button keeps its size: the words move left into the space the arrow needs. */
 @media(hover:hover) and (pointer:fine){
   .btn{position:relative;transition:transform 70ms ease-out,box-shadow 70ms ease-out,padding .18s ease-out}
-  .btn::after{content:"\2192" / "";position:absolute;right:1rem;top:50%;transform:translate(-.5rem,-50%);opacity:0;transition:transform .18s ease-out,opacity .18s ease-out;pointer-events:none}
-  .btn:hover{padding-left:.85rem;padding-right:1.95rem}
+  .btn::after{content:"\2192" / "";position:absolute;right:.8rem;top:50%;transform:translate(-.5rem,-50%);opacity:0;transition:transform .18s ease-out,opacity .18s ease-out;pointer-events:none}
+  .btn:hover{padding-left:.55rem;padding-right:2.25rem}
   .btn:hover::after{transform:translate(0,-50%);opacity:1}
-  header .btn.cta:hover{padding-left:.85rem;padding-right:1.95rem}
+  header .btn.cta:hover{padding-left:.55rem;padding-right:2.25rem}
 }
 @media(prefers-reduced-motion:reduce){.btn,.btn::after{transition:none!important}}
 
