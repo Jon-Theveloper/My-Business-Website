@@ -38,6 +38,10 @@
 .loop-gallery img{width:100%;height:100%;object-fit:contain;padding:.75rem;display:block;transition:transform .4s}
 .loop-gallery a:hover img{transform:scale(1.05)}
 @keyframes loopx{to{transform:translateX(-50%)}}
+.loop-gallery a{position:relative}
+.loop-gallery .tile{position:absolute;inset:0;height:auto;display:grid;place-items:center;padding:1rem;text-align:center;font:700 1.4rem "Bricolage Grotesque",sans-serif;color:#fff}
+.loop-gallery .cap{position:absolute;left:.5rem;right:.5rem;bottom:.5rem;padding:.3rem .55rem;border-radius:6px;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--text);font-size:.8rem;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loop-gallery a img{padding-bottom:2.4rem}
 
 @media (prefers-reduced-motion:reduce){
   .hero h1 .w>span{transform:none;transition:none}

@@ -5,13 +5,17 @@
 .scroll-bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:3px;z-index:25;background:linear-gradient(90deg,var(--purple-2),var(--accent));transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 html:not(.motion) .scroll-bar{display:none}
 
-/* Hero 3D stage: the crystal sits behind a glass version of the "example night" card */
+/* Hero 3D stage: a laptop and phone showing a villa booking site. A still
+   picture of the same scene shows first; the live 3D fades in over it. */
 .hero-art{position:relative;isolation:isolate}
-.hero-3d{position:absolute;inset:-32% -22% -26%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.hero-stage{position:relative;aspect-ratio:16/10;margin:0 -8% -1.75rem;z-index:0;pointer-events:none}
+.hero-stage img{display:block;width:100%;height:100%;transition:opacity .8s ease}
+.hero-stage.live img,.hero-stage:has(.hero-3d.on) img{opacity:0}
+.hero-3d{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
 .hero-3d.on{opacity:1}
 .hero-3d canvas{width:100%!important;height:100%!important;display:block}
-.has-3d .night{background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
-@media(max-width:900px){.hero-3d{inset:-18% -8% -14%}}
+.hero-art .night{position:relative;z-index:1}
+@media(max-width:900px){.hero-stage{margin:0 auto -1.25rem;max-width:560px}}
 
 /* Moving word band between the hero and the services */
 .ticker{position:relative;z-index:1;overflow:hidden;border-block:1px solid var(--line);background:color-mix(in srgb,var(--alt) 80%,transparent);padding:.85rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -39,4 +43,8 @@ main section h2::after{content:"";display:block;width:56px;height:3px;margin-top
 .motion #services .card,.motion #security .card{position:relative}
 }
 
-@media(prefers-reduced-motion:reduce){.scroll-bar,.hero-3d{display:none}.ticker-track{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.scroll-bar,.hero-3d{display:none}.hero-stage img{opacity:1!important}.ticker-track{transform:none!important}}
+
+/* Work: the endless gallery replaces the project cards (the cards stay in the
+   page's code because the gallery and the full project list are built from them). */
+#work .projects{display:none}

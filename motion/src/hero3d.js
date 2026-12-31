@@ -1,100 +1,138 @@
-// Hero 3D scene: a faceted purple crystal inside a gold wire shell, two gold
-// orbit rings and a ring of gold sparkles. Loaded lazily by motion.js only when
-// the hero is on screen, WebGL works and the visitor hasn't asked for less motion.
+// Hero 3D scene: a laptop and a phone showing a made-up villa booking website,
+// with a "new booking" note that pops up beside them. It shows what Webco
+// builds: a site that looks right on every screen and takes bookings.
+// Loaded lazily by motion.js only when the hero is on screen, WebGL works and
+// the visitor hasn't asked for less motion. A still picture shows otherwise.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Color,
-  IcosahedronGeometry, TorusGeometry, EdgesGeometry, BufferGeometry, Float32BufferAttribute,
-  MeshStandardMaterial, LineBasicMaterial, PointsMaterial,
-  Mesh, LineSegments, Points,
-  AmbientLight, DirectionalLight, PointLight, HemisphereLight,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Color, CanvasTexture, SRGBColorSpace,
+  PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, Mesh,
+  AmbientLight, DirectionalLight, HemisphereLight,
 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { drawLaptop, drawPhone, drawToast } from './screens.js';
 
-const readColors = () => {
-  const s = getComputedStyle(document.documentElement);
-  return {
-    purple: s.getPropertyValue('--purple').trim() || '#5a2bd6',
-    purple2: s.getPropertyValue('--purple-2').trim() || '#8a5cff',
-    gold: s.getPropertyValue('--accent').trim() || '#f5a300',
+const makeCanvas = (w, h) => {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+};
+
+const screenTexture = (w, h, draw, anisotropy) => {
+  const canvas = makeCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = anisotropy;
+  const paint = (state) => {
+    draw(ctx, w, h, state);
+    tex.needsUpdate = true;
   };
+  paint(false);
+  return { tex, paint };
+};
+
+export const buildDevices = (anisotropy = 4) => {
+  const body = new MeshStandardMaterial({ color: new Color('#3a2a6e'), metalness: 0.55, roughness: 0.38 });
+  const deck = new MeshStandardMaterial({ color: new Color('#251a4d'), metalness: 0.3, roughness: 0.6 });
+  const gold = new MeshStandardMaterial({ color: new Color('#f5a300'), metalness: 0.5, roughness: 0.35, emissive: new Color('#f5a300'), emissiveIntensity: 0.25 });
+
+  const laptopScreen = screenTexture(1024, 600, drawLaptop, anisotropy);
+  const phoneScreen = screenTexture(380, 800, drawPhone, anisotropy);
+  const toastScreen = screenTexture(512, 160, drawToast, anisotropy);
+  const screenMat = (tex) => new MeshBasicMaterial({ map: tex, toneMapped: false });
+
+  const devices = new Group();
+
+  // Laptop: base, keyboard deck, trackpad, and a lid hinged at the back edge.
+  const laptop = new Group();
+  const base = new Mesh(new RoundedBoxGeometry(3.4, 0.12, 2.2, 3, 0.05), body);
+  laptop.add(base);
+  const keys = new Mesh(new PlaneGeometry(3.0, 1.0), deck);
+  keys.rotation.x = -Math.PI / 2;
+  keys.position.set(0, 0.062, -0.35);
+  const pad = new Mesh(new PlaneGeometry(1.0, 0.55), deck);
+  pad.rotation.x = -Math.PI / 2;
+  pad.position.set(0, 0.062, 0.55);
+  laptop.add(keys, pad);
+  const hinge = new Group();
+  hinge.position.set(0, 0.06, -1.08);
+  hinge.rotation.x = -0.32;
+  const lid = new Mesh(new RoundedBoxGeometry(3.4, 2.08, 0.08, 3, 0.04), body);
+  lid.position.set(0, 1.04, 0);
+  const screen = new Mesh(new PlaneGeometry(3.16, 1.85), screenMat(laptopScreen.tex));
+  screen.position.set(0, 1.06, 0.042);
+  hinge.add(lid, screen);
+  laptop.add(hinge);
+  laptop.position.set(-0.35, -0.75, 0);
+  devices.add(laptop);
+
+  // Phone standing in front, turned a little toward the visitor.
+  const phone = new Group();
+  phone.add(new Mesh(new RoundedBoxGeometry(0.98, 2.02, 0.1, 4, 0.12), body));
+  const phoneGlass = new Mesh(new PlaneGeometry(0.88, 1.85), screenMat(phoneScreen.tex));
+  phoneGlass.position.z = 0.052;
+  phone.add(phoneGlass);
+  phone.position.set(2.2, -0.05, 0.85);
+  phone.rotation.set(-0.08, -0.38, 0.04);
+  devices.add(phone);
+
+  // "New booking" note with a gold edge.
+  const toast = new Group();
+  const edge = new Mesh(new RoundedBoxGeometry(1.72, 0.56, 0.05, 3, 0.1), gold);
+  const note = new Mesh(new PlaneGeometry(1.6, 0.5), new MeshBasicMaterial({ map: toastScreen.tex, transparent: true, toneMapped: false }));
+  note.position.z = 0.03;
+  toast.add(edge, note);
+  toast.position.set(-1.7, 1.72, 0.9);
+  toast.rotation.set(0, 0.3, -0.04);
+  devices.add(toast);
+
+  return { devices, laptopScreen, phoneScreen, toast, phone, laptop };
+};
+
+export const addLights = (scene) => {
+  scene.add(new AmbientLight(0xffffff, 0.5));
+  scene.add(new HemisphereLight(0xe6dcff, 0x1a0c3d, 1.1));
+  const key = new DirectionalLight(0xfff1d6, 1.6);
+  key.position.set(3, 5, 6);
+  scene.add(key);
+  const fill = new DirectionalLight(0xb89cff, 0.9);
+  fill.position.set(-5, 2, 3);
+  scene.add(fill);
+};
+
+export const placeCamera = (camera) => {
+  camera.position.set(0.3, 1.5, 8.2);
+  camera.lookAt(0.2, 0.2, 0);
 };
 
 export const mountHero3D = (host, hero) => {
   const small = innerWidth < 900;
   let renderer;
   try {
-    renderer = new WebGLRenderer({ antialias: !small, alpha: true, powerPreference: 'low-power' });
+    renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   } catch (e) {
     return null;
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.25 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75));
   renderer.setClearColor(0x000000, 0);
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(35, 1, 0.1, 50);
-  camera.position.set(0, 0, 7.2);
+  const camera = new PerspectiveCamera(30, 1.6, 0.1, 50);
+  placeCamera(camera);
+  addLights(scene);
 
-  const c = readColors();
-  const crystalMat = new MeshStandardMaterial({ color: new Color(c.purple), emissive: new Color(c.purple2), emissiveIntensity: 0.22, metalness: 0.2, roughness: 0.42, flatShading: true });
-  const goldMat = new MeshStandardMaterial({ color: new Color(c.gold), emissive: new Color(c.gold), emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.35 });
-  const wireMat = new LineBasicMaterial({ color: new Color(c.gold), transparent: true, opacity: 0.55 });
-  const sparkMat = new PointsMaterial({ color: new Color(c.gold), size: small ? 0.05 : 0.04, transparent: true, opacity: 0.9, depthWrite: false });
-
+  const kit = buildDevices(renderer.capabilities.getMaxAnisotropy());
   const rig = new Group();
+  rig.add(kit.devices);
+  rig.rotation.y = -0.28;
   scene.add(rig);
 
-  const crystal = new Mesh(new IcosahedronGeometry(1.15, small ? 0 : 1), crystalMat);
-  rig.add(crystal);
-
-  const shell = new LineSegments(new EdgesGeometry(new IcosahedronGeometry(1.55, 1)), wireMat);
-  rig.add(shell);
-
-  const ringA = new Mesh(new TorusGeometry(2.1, 0.022, 8, small ? 96 : 160), goldMat);
-  ringA.rotation.set(1.2, 0.3, 0);
-  const ringB = new Mesh(new TorusGeometry(2.45, 0.014, 8, small ? 96 : 160), goldMat);
-  ringB.rotation.set(1.75, -0.55, 0.4);
-  rig.add(ringA, ringB);
-
-  const count = small ? 120 : 220;
-  const pts = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    const a = Math.random() * Math.PI * 2;
-    const r = 2 + Math.random() * 1.1;
-    pts[i * 3] = Math.cos(a) * r;
-    pts[i * 3 + 1] = (Math.random() - 0.5) * 1.6;
-    pts[i * 3 + 2] = Math.sin(a) * r;
+  // Fonts may finish loading after the first drawing, so draw the screens again.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { kit.laptopScreen.paint(false); kit.phoneScreen.paint(false); });
   }
-  const sparkGeo = new BufferGeometry();
-  sparkGeo.setAttribute('position', new Float32BufferAttribute(pts, 3));
-  const sparks = new Points(sparkGeo, sparkMat);
-  sparks.rotation.x = 0.35;
-  rig.add(sparks);
-
-  scene.add(new AmbientLight(0xffffff, 0.35));
-  scene.add(new HemisphereLight(0xd9c8ff, 0x1a0c3d, 0.9));
-  const key = new DirectionalLight(0xfff1d6, 1.3);
-  key.position.set(3, 4, 5);
-  scene.add(key);
-  const fill = new DirectionalLight(0xb89cff, 0.8);
-  fill.position.set(-4, 1, 3);
-  scene.add(fill);
-  const rim = new PointLight(new Color(c.purple2), 30, 20);
-  rim.position.set(-3.5, -1.5, 2.5);
-  scene.add(rim);
-
-  const applyColors = () => {
-    const k = readColors();
-    crystalMat.color.set(k.purple);
-    crystalMat.emissive.set(k.purple2);
-    goldMat.color.set(k.gold);
-    goldMat.emissive.set(k.gold);
-    wireMat.color.set(k.gold);
-    sparkMat.color.set(k.gold);
-    rim.color.set(k.purple2);
-  };
-  document.addEventListener('themechange', applyColors);
-  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-  darkQuery.addEventListener('change', applyColors);
 
   const resize = () => {
     const w = host.clientWidth || 1;
@@ -107,20 +145,20 @@ export const mountHero3D = (host, hero) => {
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
-  // Pointer tilt only on mouse/trackpad; touch screens get the idle spin.
   const target = { x: 0, y: 0 };
   const now = { x: 0, y: 0 };
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const onPointer = (e) => {
-    target.x = (e.clientY / innerHeight - 0.5) * 0.6;
-    target.y = (e.clientX / innerWidth - 0.5) * 0.9;
-  };
-  if (finePointer) addEventListener('pointermove', onPointer, { passive: true });
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    addEventListener('pointermove', (e) => {
+      target.x = (e.clientY / innerHeight - 0.5) * 0.25;
+      target.y = (e.clientX / innerWidth - 0.5) * 0.5;
+    }, { passive: true });
+  }
 
   let visible = true;
   let raf = 0;
   let last = performance.now();
   let t = 0;
+  let glow = false;
 
   const frame = (time) => {
     raf = 0;
@@ -128,26 +166,31 @@ export const mountHero3D = (host, hero) => {
     last = time;
     t += dt;
 
-    // 0 while the hero sits at the top, 1 once it has scrolled away.
     const rect = hero.getBoundingClientRect();
     const out = Math.min(Math.max(-rect.top / Math.max(rect.height, 1), 0), 1);
 
     now.x += (target.x - now.x) * 0.06;
     now.y += (target.y - now.y) * 0.06;
+    rig.rotation.x = now.x + out * 0.25;
+    rig.rotation.y = -0.28 + now.y + Math.sin(t * 0.35) * 0.08 + out * 0.5;
+    rig.position.y = Math.sin(t * 0.8) * 0.06;
 
-    rig.rotation.x = now.x + out * 0.8;
-    rig.rotation.y = now.y + t * 0.18 + out * 1.6;
-    rig.position.y = Math.sin(t * 0.9) * 0.12 + out * 1.2;
-    const scale = 1 - out * 0.35;
-    rig.scale.setScalar(scale);
+    kit.phone.position.y = -0.05 + Math.sin(t * 1.1 + 1) * 0.07;
 
-    crystal.rotation.y = t * 0.35;
-    crystal.rotation.z = Math.sin(t * 0.4) * 0.2;
-    shell.rotation.y = -t * 0.12;
-    shell.rotation.x = t * 0.07;
-    ringA.rotation.z = t * 0.45;
-    ringB.rotation.z = -t * 0.3;
-    sparks.rotation.y = t * 0.08;
+    // The booking note pops in, stays, then hides, on a 6 second loop.
+    const k = t % 6;
+    const show = k < 0.4 ? k / 0.4 : k < 4 ? 1 : k < 4.4 ? 1 - (k - 4) / 0.4 : 0;
+    const s = show <= 0 ? 0.001 : 1 - Math.pow(1 - show, 3) + Math.sin(show * Math.PI) * 0.08;
+    kit.toast.scale.setScalar(s);
+    kit.toast.position.y = 1.72 + Math.sin(t * 1.4) * 0.05;
+
+    // The booking buttons on both screens light up while the note shows.
+    const want = k < 4;
+    if (want !== glow) {
+      glow = want;
+      kit.laptopScreen.paint(glow);
+      kit.phoneScreen.paint(glow);
+    }
 
     renderer.render(scene, camera);
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
@@ -159,26 +202,20 @@ export const mountHero3D = (host, hero) => {
       raf = requestAnimationFrame(frame);
     }
   };
-
-  // Stop drawing when the hero is off screen or the tab is in the background.
-  const io = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    start();
-  });
+  const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); });
   io.observe(hero);
   document.addEventListener('visibilitychange', start);
-
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     visible = false;
     host.classList.remove('on');
-    document.documentElement.classList.remove('has-3d');
+    if (host.parentElement) host.parentElement.classList.remove('live');
   });
 
   frame(performance.now());
   requestAnimationFrame(() => {
     host.classList.add('on');
-    document.documentElement.classList.add('has-3d');
+    if (host.parentElement) host.parentElement.classList.add('live');
   });
   return { renderer, io, ro };
 };

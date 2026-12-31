@@ -148,8 +148,13 @@
     if(!work) return;
     var items = [];
     work.querySelectorAll(".proj").forEach(function(card){
-      var img = card.querySelector(".thumb img"), link = card.querySelector("a.view");
-      if(img && link) items.push({src: img.getAttribute("src"), alt: img.getAttribute("alt"), href: link.href});
+      var thumb = card.querySelector(".thumb"), img = card.querySelector(".thumb img"), link = card.querySelector("a.view");
+      var name = ((card.querySelector("h3") || {}).textContent || "").trim();
+      if(!link || !thumb) return;
+      /* Cards without a screenshot become a coloured tile with the project name. */
+      items.push(img
+        ? {src: img.getAttribute("src"), alt: img.getAttribute("alt"), href: link.href, name: name, bg: thumb.style.background}
+        : {text: thumb.textContent.trim() || name, cls: thumb.className.replace(/\bthumb\b/, "").trim(), href: link.href, name: name});
     });
     if(items.length < 3) return;
     var wrap = document.createElement("div");
@@ -162,9 +167,24 @@
         var a = document.createElement("a");
         a.href = it.href; a.target = "_blank"; a.rel = "noopener";
         if(copy){ a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; }
-        var im = document.createElement("img");
-        im.src = it.src; im.alt = copy ? "" : it.alt; im.loading = "lazy"; im.width = 220; im.height = 220;
-        a.appendChild(im); track.appendChild(a);
+        if(it.src){
+          var im = document.createElement("img");
+          im.src = it.src; im.alt = copy ? "" : it.alt; im.loading = "lazy"; im.width = 220; im.height = 220;
+          if(it.bg) a.style.background = it.bg;
+          a.appendChild(im);
+        } else {
+          var tile = document.createElement("span");
+          tile.className = "tile " + it.cls;
+          tile.textContent = it.text;
+          a.appendChild(tile);
+          if(!copy) a.setAttribute("aria-label", it.name + " website");
+        }
+        var cap = document.createElement("span");
+        cap.className = "cap";
+        cap.textContent = it.name;
+        cap.setAttribute("aria-hidden", "true");
+        a.appendChild(cap);
+        track.appendChild(a);
       });
     });
     wrap.appendChild(track);
