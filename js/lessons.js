@@ -194,6 +194,6 @@
     work.insertAdjacentElement("afterend", wrap);
   }
 
-  function start(){ heroReveal(); counters(); openingCards(); loopGallery(); }
+  function start(){ document.addEventListener("touchstart", function(){}, {passive: true}); /* lets phones show the button press */ heroReveal(); counters(); openingCards(); loopGallery(); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

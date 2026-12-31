@@ -1,15 +1,20 @@
-/* Calmer buttons: no glow, no lift, no leaning toward the mouse. */
-.btn,.btn.cta,.btn.pri,.btn.wa,header .btn.cta{box-shadow:none;transition:background-color .15s,border-color .15s,color .15s,transform .08s}
-.btn:hover,.btn.magnet,.btn.magnet:hover{transform:none!important}
-.btn:active{transform:translateY(1px)!important}
-.btn.pri:hover,.btn.cta:hover{box-shadow:none}
-.btn.cta:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
-.btn.pri:hover{background:color-mix(in srgb,var(--purple) 85%,#000)}
-.btn.wa:hover{background:#1fb956}
-.btn:not(.cta):not(.pri):not(.wa):hover{border-color:var(--text)}
-.btn:focus-visible{outline:2px solid var(--purple-2);outline-offset:3px}
-/* Style: Square. Near-square corners, flat colour, tight and firm, like print. */
-.btn{border-radius:2px;font-weight:600;letter-spacing:.01em;padding:.85rem 1.4rem}
+/* Square buttons. No glow, no lift and no colour change on hover.
+   Each button sits on a thin darker edge; a click pushes it down onto that edge so it feels pressed. */
+.btn{border-radius:2px;font-weight:600;letter-spacing:.01em;padding:.85rem 1.4rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  --edge:color-mix(in srgb,var(--text) 30%,transparent);
+  box-shadow:0 3px 0 var(--edge);transition:transform 70ms ease-out,box-shadow 70ms ease-out}
+.btn.cta{--edge:color-mix(in srgb,var(--accent) 62%,#000)}
+.btn.pri{--edge:color-mix(in srgb,var(--purple) 58%,#000)}
+.btn.wa{--edge:#178a40}
 .btn:not(.cta):not(.pri):not(.wa){background:transparent;border:1.5px solid var(--text);color:var(--text)}
-.btn:not(.cta):not(.pri):not(.wa):hover{background:var(--text);color:var(--bg)}
-@media(max-width:720px){header .btn.cta{border-radius:2px}}
+
+/* Hover changes nothing. */
+.btn:hover,.btn.cta:hover,.btn.pri:hover,.btn.wa:hover,.btn.magnet,.btn.magnet:hover{transform:none!important;box-shadow:0 3px 0 var(--edge)}
+.ibtn:hover{border-color:var(--line)}
+
+/* The press. */
+.btn:active,.btn.cta:active,.btn.pri:active,.btn.wa:active{transform:translateY(3px)!important;box-shadow:0 0 0 var(--edge)!important;transition-duration:40ms}
+.btn:focus-visible{outline:2px solid var(--purple-2);outline-offset:4px}
+
+@media(max-width:720px){header .btn.cta{border-radius:2px;box-shadow:0 2px 0 var(--edge)}
+  header .btn.cta:active{transform:translateY(2px)!important}}
