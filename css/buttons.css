@@ -6,15 +6,16 @@
 .btn.cta{--edge:color-mix(in srgb,var(--accent) 62%,#000)}
 .btn.pri{--edge:color-mix(in srgb,var(--purple) 58%,#000)}
 .btn.wa{--edge:#178a40}
+.btn,.btn.cta,.btn.pri,.btn.wa,header .btn.cta{box-shadow:0 3px 0 var(--edge)}
 .btn:not(.cta):not(.pri):not(.wa){background:transparent;border:1.5px solid var(--text);color:var(--text)}
 
 /* Hover changes nothing. */
-.btn:hover,.btn.cta:hover,.btn.pri:hover,.btn.wa:hover,.btn.magnet,.btn.magnet:hover{transform:none!important;box-shadow:0 3px 0 var(--edge)}
+.btn:hover,.btn.cta:hover,.btn.pri:hover,.btn.wa:hover,header .btn.cta:hover,.btn.magnet,.btn.magnet:hover{transform:none!important;box-shadow:0 3px 0 var(--edge)}
 .ibtn:hover{border-color:var(--line)}
 
 /* The press. */
 .btn:active,.btn.cta:active,.btn.pri:active,.btn.wa:active{transform:translateY(3px)!important;box-shadow:0 0 0 var(--edge)!important;transition-duration:40ms}
 .btn:focus-visible{outline:2px solid var(--purple-2);outline-offset:4px}
 
-@media(max-width:720px){header .btn.cta{border-radius:2px;box-shadow:0 2px 0 var(--edge)}
+@media(max-width:720px){header .btn.cta,header .btn.cta:hover{border-radius:2px;box-shadow:0 2px 0 var(--edge)}
   header .btn.cta:active{transform:translateY(2px)!important}}
