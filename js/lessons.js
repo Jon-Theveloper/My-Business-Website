@@ -153,7 +153,7 @@
       if(!link || !thumb) return;
       /* Cards without a screenshot become a coloured tile with the project name. */
       items.push(img
-        ? {src: img.getAttribute("src"), alt: img.getAttribute("alt"), href: link.href, name: name, bg: thumb.style.background}
+        ? {src: img.getAttribute("src"), alt: img.getAttribute("alt"), href: link.href, name: name, bg: thumb.style.background, photo: thumb.classList.contains("photo")}
         : {text: thumb.textContent.trim() || name, cls: thumb.className.replace(/\bthumb\b/, "").trim(), href: link.href, name: name});
     });
     if(items.length < 3) return;
@@ -171,6 +171,7 @@
           var im = document.createElement("img");
           im.src = it.src; im.alt = copy ? "" : it.alt; im.loading = "lazy"; im.width = 220; im.height = 220;
           if(it.bg) a.style.background = it.bg;
+          if(it.photo) a.className = "photo";
           a.appendChild(im);
         } else {
           var tile = document.createElement("span");

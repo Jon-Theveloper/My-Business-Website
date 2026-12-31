@@ -51,3 +51,6 @@
   .loop-gallery a[aria-hidden]{display:none}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
+
+/* A real picture fills its tile instead of sitting in it like a logo. */
+.loop-gallery a.photo img,.thumb.photo img{object-fit:cover;padding:0}
