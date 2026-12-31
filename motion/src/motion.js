@@ -73,7 +73,7 @@ const heroParallax = () => {
 // so it doesn't fight the page's own reveal animation.
 const tilt = () => {
   if (!finePointer.matches) return;
-  document.querySelectorAll('.pkg, .proj, #services .card, #security .card').forEach((el) => {
+  document.querySelectorAll('.pkg, #services .card, #security .card').forEach((el) => {
     let on = false;
     el.addEventListener('pointermove', (e) => {
       if (el.classList.contains('reveal')) return;

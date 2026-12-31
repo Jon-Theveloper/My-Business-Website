@@ -33,7 +33,7 @@ main section h2::after{content:"";display:block;width:56px;height:3px;margin-top
 
 /* Light that follows the mouse across tilted cards */
 @media(hover:hover) and (pointer:fine){
-.motion .pkg,.motion .proj,.motion #services .card,.motion #security .card{will-change:transform}
+.motion .pkg,.motion #services .card,.motion #security .card{will-change:transform}
 .motion .pkg::after,.motion #services .card::after,.motion #security .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--gx,50%) var(--gy,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%);opacity:0;transition:opacity .3s}
 .motion .pkg:hover::after,.motion #services .card:hover::after,.motion #security .card:hover::after{opacity:1}
 .motion #services .card,.motion #security .card{position:relative}

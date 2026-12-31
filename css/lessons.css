@@ -1,0 +1,49 @@
+/* Lessons from saved reels (Dec 30, 2026). Every effect switches off for reduced motion. */
+
+/* 1. Hero: bold typography reveal. Words rise out of a mask one after another. */
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.hero h1 .w>span{display:inline-block;transform:translateY(105%);transition:transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 45ms)}
+.hero h1.revealed .w>span{transform:none}
+.hero h1 .w.hl>span{color:var(--accent)}
+/* Slot for the animated logo reveal (filled by the logo animation work). */
+.hero-logo-slot:empty{display:none}
+.hero-logo-slot{margin-bottom:1rem;max-width:220px}
+/* Keep the original entrance order now that the slot sits first. */
+.hero .wrap>div:first-child>.badge{animation-delay:0s}
+.hero .wrap>div:first-child>h1{animation-delay:.1s}
+.hero .wrap>div:first-child>p.sub{animation-delay:.2s}
+.hero .wrap>div:first-child>.cta-row{animation-delay:.3s}
+
+/* 2. Small animations: button press, magnetic CTA, number counter. */
+.btn:active{transform:scale(.96)!important;transition-duration:.08s}
+.btn.magnet{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.price[data-count]{font-variant-numeric:tabular-nums}
+
+/* 3. Cards that open into the project page. */
+.proj .thumb{cursor:zoom-in}
+.proj-open{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:1rem;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(10px)}
+.proj-open[hidden]{display:none}
+.proj-open .sheet{width:min(760px,100%);max-height:calc(100dvh - 2rem);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 0 60px var(--glow)}
+.proj-open .thumb{min-height:min(52vh,420px);cursor:default}
+.proj-open .thumb img{width:100%;height:100%;object-fit:contain}
+.proj-open .body{padding:1.5rem}
+.proj-open .x{position:absolute;top:1rem;right:1rem}
+::view-transition-group(proj-thumb){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+
+/* 4. Endless gallery of real project screenshots. */
+.loop-gallery{margin:2.5rem -1.25rem 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.loop-gallery .track{display:flex;gap:1rem;width:max-content;animation:loopx 40s linear infinite}
+.loop-gallery:hover .track,.loop-gallery:focus-within .track{animation-play-state:paused}
+.loop-gallery a{flex:0 0 auto;width:220px;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface);display:block}
+.loop-gallery img{width:100%;height:100%;object-fit:contain;padding:.75rem;display:block;transition:transform .4s}
+.loop-gallery a:hover img{transform:scale(1.05)}
+@keyframes loopx{to{transform:translateX(-50%)}}
+
+@media (prefers-reduced-motion:reduce){
+  .hero h1 .w>span{transform:none;transition:none}
+  .btn:active{transform:none!important}
+  .loop-gallery .track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}
+  .loop-gallery{-webkit-mask-image:none;mask-image:none}
+  .loop-gallery a[aria-hidden]{display:none}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
