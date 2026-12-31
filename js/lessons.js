@@ -194,6 +194,6 @@
     work.insertAdjacentElement("afterend", wrap);
   }
 
-  function start(){ heroReveal(); magnets(); counters(); openingCards(); loopGallery(); }
+  function start(){ heroReveal(); counters(); openingCards(); loopGallery(); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
