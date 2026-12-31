@@ -16,10 +16,10 @@ Based in Montego Bay, St. James. We build websites for businesses anywhere in Ja
 ## Contact
 - WhatsApp: +1 (876) 839-5690
 - Email: jontheveloper@gmail.com
-- Enquiry form: https://jontheveloper.vercel.app/#contact
+- Enquiry form: https://webcoja.com/#contact
 
 ## Key pages
-- Home, services, prices, portfolio and FAQ: https://jontheveloper.vercel.app/
-- Blog with website tips for Jamaican businesses: https://jontheveloper.vercel.app/blog/
-- Privacy Policy: https://jontheveloper.vercel.app/#privacy
-- Terms of Service: https://jontheveloper.vercel.app/#terms
+- Home, services, prices, portfolio and FAQ: https://webcoja.com/
+- Blog with website tips for Jamaican businesses: https://webcoja.com/blog/
+- Privacy Policy: https://webcoja.com/#privacy
+- Terms of Service: https://webcoja.com/#terms

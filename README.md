@@ -5,7 +5,7 @@ Welcome to the official repository for JonTheveloper's Portfolio – a sleek, mo
 
 🌐 Website
 
-https://jontheveloper.vercel.app
+https://webcoja.com
 
 📌 About
 

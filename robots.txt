@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jontheveloper.vercel.app/sitemap.xml
+Sitemap: https://webcoja.com/sitemap.xml
