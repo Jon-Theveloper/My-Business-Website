@@ -179,11 +179,13 @@
           a.appendChild(tile);
           if(!copy) a.setAttribute("aria-label", it.name + " website");
         }
-        var cap = document.createElement("span");
-        cap.className = "cap";
-        cap.textContent = it.name;
-        cap.setAttribute("aria-hidden", "true");
-        a.appendChild(cap);
+        if(it.src){
+          var cap = document.createElement("span");
+          cap.className = "cap";
+          cap.textContent = it.name;
+          cap.setAttribute("aria-hidden", "true");
+          a.appendChild(cap);
+        }
         track.appendChild(a);
       });
     });
